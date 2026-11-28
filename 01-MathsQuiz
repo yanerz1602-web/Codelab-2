@@ -1,18 +1,11 @@
-"""Exercise 1 - Maths Quiz (Tkinter GUI) - fun edition
-
-10 questions per play, three difficulty levels, addition and subtraction.
-Scoring: 10 points for a correct first attempt, 5 for a correct second attempt.
-"""
-
 import random
 import tkinter as tk
 from tkinter import messagebox
 
 TOTAL_QUESTIONS = 10
 
-# ---------------------------------------------------------------- look & feel
-BG = "#2b1b6b"          # deep purple window background
-CARD = "#fff7e6"        # warm cream card
+BG = "#6e0606"          
+CARD = "#fff7e6"       
 TEXT = "#2b1b6b"
 PINK = "#ff4f9a"
 GREEN = "#2ecc71"
@@ -24,7 +17,6 @@ FONT = "Comic Sans MS"
 
 PRAISE = ["Awesome!", "Nailed it!", "Brilliant!", "You rock!", "Boom!", "Super!"]
 
-# ---------------------------------------------------------------- game state
 state = {
     "level": 1,        # 1 = Easy, 2 = Moderate, 3 = Advanced
     "score": 0,
@@ -37,7 +29,6 @@ state = {
     "locked": False,   # blocks input while moving to the results screen
 }
 
-# ---------------------------------------------------------------- main window
 root = tk.Tk()
 root.title("Maths Quiz")
 root.geometry("520x560")
@@ -51,7 +42,6 @@ frame = tk.Frame(root, bg=CARD, padx=25, pady=20,
                  highlightbackground=PINK, highlightthickness=5)
 frame.pack(expand=True, fill="both", padx=25, pady=(0, 25))
 
-# widgets that are created on the quiz screen
 question_label = None
 progress_label = None
 score_label = None
@@ -95,9 +85,7 @@ def updateProgressBar():
     bar_canvas.create_rectangle(0, 0, int(400 * done), 16, fill=PINK, outline="")
 
 
-# ---------------------------------------------------------------- required functions
 def displayMenu():
-    """Show the difficulty level menu at the start of the quiz."""
     clearFrame()
 
     tk.Label(frame, text="Pick your challenge!", font=(FONT, 18, "bold"),
@@ -121,7 +109,6 @@ def displayMenu():
 
 
 def randomInt(level):
-    """Return a random number whose size depends on the difficulty level.
 
     Easy     -> single digit  (1-9)
     Moderate -> double digit  (10-99)
@@ -135,12 +122,10 @@ def randomInt(level):
 
 
 def decideOperation():
-    """Randomly choose addition or subtraction and return it as a char."""
     return random.choice(["+", "-"])
 
 
 def displayProblem():
-    """Generate and display the next problem, then wait for the user's answer."""
     state["question"] += 1
     state["attempt"] = 1
 
@@ -164,7 +149,6 @@ def displayProblem():
 
 
 def isCorrect(user_answer, correct_answer, attempt):
-    """Check the user's answer, show an appropriate message, return True/False."""
     if user_answer == correct_answer:
         points = 10 if attempt == 1 else 5
         feedback_label.config(
@@ -180,7 +164,6 @@ def isCorrect(user_answer, correct_answer, attempt):
 
 
 def displayResults():
-    """Show the final score out of 100 and the user's rank, then offer a replay."""
     score = state["score"]
 
     if score > 90:
@@ -217,7 +200,6 @@ def displayResults():
         displayMenu()
 
 
-# ---------------------------------------------------------------- supporting functions
 def startQuiz(level):
     """Reset the game state, build the quiz screen and show the first problem."""
     global question_label, progress_label, score_label
