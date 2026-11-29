@@ -1,18 +1,11 @@
-"""Exercise 1 - Maths Quiz (Tkinter GUI) - fun edition
-
-10 questions per play, three difficulty levels, addition and subtraction.
-Scoring: 10 points for a correct first attempt, 5 for a correct second attempt.
-"""
-
 import random
 import tkinter as tk
 from tkinter import messagebox
 
 TOTAL_QUESTIONS = 10
 
-# ---------------------------------------------------------------- look & feel
-BG = "#6e0606"          # deep red window background
-CARD = "#fff7e6"        # warm cream card
+BG = "#6e0606"          
+CARD = "#fff7e6"        
 TEXT = "#2b1b6b"
 PINK = "#ff4f9a"
 GREEN = "#2ecc71"
@@ -24,20 +17,19 @@ FONT = "Comic Sans MS"
 
 PRAISE = ["Awesome!", "Nailed it!", "Brilliant!", "You rock!", "Boom!", "Super!"]
 
-# ---------------------------------------------------------------- game state
+
 state = {
-    "level": 1,        # 1 = Easy, 2 = Moderate, 3 = Advanced
+    "level": 1,      
     "score": 0,
-    "question": 0,     # how many questions have been presented
-    "attempt": 1,      # 1 or 2 for the current problem
+    "question": 0,     
+    "attempt": 1,      
     "num1": 0,
     "num2": 0,
     "operation": "+",
     "answer": 0,
-    "locked": False,   # blocks input while moving to the results screen
+    "locked": False,  
 }
 
-# ---------------------------------------------------------------- main window
 root = tk.Tk()
 root.title("Maths Quiz")
 root.geometry("520x560")
@@ -51,7 +43,6 @@ frame = tk.Frame(root, bg=CARD, padx=25, pady=20,
                  highlightbackground=PINK, highlightthickness=5)
 frame.pack(expand=True, fill="both", padx=25, pady=(0, 25))
 
-# widgets that are created on the quiz screen
 question_label = None
 progress_label = None
 score_label = None
@@ -61,13 +52,11 @@ bar_canvas = None
 
 
 def clearFrame():
-    """Remove everything from the current screen."""
     for widget in frame.winfo_children():
         widget.destroy()
 
 
 def makeButton(parent, text, color, command, width=18, size=14):
-    """Create a chunky coloured button that lightens when hovered."""
     hover = lighten(color)
     button = tk.Button(
         parent, text=text, command=command, width=width,
@@ -81,23 +70,19 @@ def makeButton(parent, text, color, command, width=18, size=14):
 
 
 def lighten(hex_colour):
-    """Return a lighter version of a #rrggbb colour (used for hover effects)."""
     r, g, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
     r, g, b = (min(255, c + 40) for c in (r, g, b))
     return f"#{r:02x}{g:02x}{b:02x}"
 
 
 def updateProgressBar():
-    """Redraw the progress bar to show how many questions are done."""
     bar_canvas.delete("all")
     bar_canvas.create_rectangle(0, 0, 400, 16, fill="#e3dcf5", outline="")
     done = (state["question"] - 1) / TOTAL_QUESTIONS
     bar_canvas.create_rectangle(0, 0, int(400 * done), 16, fill=PINK, outline="")
 
 
-# ---------------------------------------------------------------- required functions
 def displayMenu():
-    """Show the difficulty level menu at the start of the quiz."""
     clearFrame()
 
     tk.Label(frame, text="Pick your challenge!", font=(FONT, 18, "bold"),
@@ -119,14 +104,7 @@ def displayMenu():
     tk.Label(frame, text="10 questions • 10 pts first try • 5 pts second try",
              font=(FONT, 10), bg=CARD, fg=TEXT).pack(side="bottom")
 
-
 def randomInt(level):
-    """Return a random number whose size depends on the difficulty level.
-
-    Easy     -> single digit  (1-9)
-    Moderate -> double digit  (10-99)
-    Advanced -> 4-digit       (1000-9999)
-    """
     if level == 1:
         return random.randint(1, 9)
     if level == 2:
@@ -135,12 +113,10 @@ def randomInt(level):
 
 
 def decideOperation():
-    """Randomly choose addition or subtraction and return it as a char."""
     return random.choice(["+", "-"])
 
 
 def displayProblem():
-    """Generate and display the next problem, then wait for the user's answer."""
     state["question"] += 1
     state["attempt"] = 1
 
@@ -164,7 +140,6 @@ def displayProblem():
 
 
 def isCorrect(user_answer, correct_answer, attempt):
-    """Check the user's answer, show an appropriate message, return True/False."""
     if user_answer == correct_answer:
         points = 10 if attempt == 1 else 5
         feedback_label.config(
@@ -180,7 +155,6 @@ def isCorrect(user_answer, correct_answer, attempt):
 
 
 def displayResults():
-    """Show the final score out of 100 and the user's rank, then offer a replay."""
     score = state["score"]
 
     if score > 90:
@@ -210,16 +184,13 @@ def displayResults():
     makeButton(frame, "🔄  Play Again", GREEN, displayMenu).pack(pady=4)
     makeButton(frame, "👋  Quit", RED, root.destroy).pack(pady=4)
 
-    root.update_idletasks()   # make sure the results are visible before the popup
+    root.update_idletasks()  
     if messagebox.askyesno(
             "Play again?",
             f"You scored {score}/100 (Rank {rank}).\n\nWould you like to play again?"):
         displayMenu()
 
-
-# ---------------------------------------------------------------- supporting functions
 def startQuiz(level):
-    """Reset the game state, build the quiz screen and show the first problem."""
     global question_label, progress_label, score_label
     global feedback_label, answer_entry, bar_canvas
 
@@ -261,7 +232,6 @@ def startQuiz(level):
 
 
 def submitAnswer():
-    """Handle the Submit button: validate input, score it, move on if needed."""
     if state["locked"]:
         return
 
@@ -279,23 +249,19 @@ def submitAnswer():
         state["score"] += 10 if attempt == 1 else 5
         nextQuestion()
     elif attempt == 1:
-        state["attempt"] = 2          # one more chance on the same problem
+        state["attempt"] = 2          
         answer_entry.delete(0, tk.END)
         answer_entry.focus()
     else:
-        nextQuestion()                # second wrong answer: no points, move on
-
+        nextQuestion()              
 
 def nextQuestion():
-    """Show the next problem, or the results once all questions are done."""
     if state["question"] >= TOTAL_QUESTIONS:
         state["locked"] = True
         score_label.config(text=f"⭐ Score: {state['score']}")
-        root.after(1500, displayResults)   # brief pause so feedback can be read
+        root.after(1500, displayResults)  
     else:
         displayProblem()
 
-
-# ---------------------------------------------------------------- run
 displayMenu()
 root.mainloop()
